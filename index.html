@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ウマイもんLOG - 美味しい思い出の記録</title>
+  <!-- Google Fonts: Outfit & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Outfit', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              DEFAULT: '#FAF7F2',
+              card: '#FFFDFC',
+              dark: '#F5ECE1',
+            },
+            terracotta: {
+              50: '#FDF6F0',
+              100: '#FBECE2',
+              200: '#F7D9C7',
+              300: '#F0BBA0',
+              400: '#E29272',
+              500: '#D95D39',
+              600: '#C74A27',
+              700: '#A43A1C',
+              800: '#833018',
+              950: '#48170A',
+            },
+            cocoa: {
+              50: '#F6F5F5',
+              100: '#EDEBEA',
+              300: '#B6ACAA',
+              500: '#8E7D7A',
+              700: '#6D5B57',
+              800: '#3F2E27',
+              900: '#32231D',
+              950: '#1D130E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar for modern feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D95D3940;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D95D3970;
+    }
+    
+    /* Animation keyframes */
+    @keyframes toast-in {
+      from { transform: translateY(1rem) scale(0.9); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .animate-toast-in {
+      animation: toast-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes modal-fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modal-slide-up {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-modal-fade {
+      animation: modal-fade-in 0.2s ease-out forwards;
+    }
+    .animate-modal-slide {
+      animation: modal-slide-up 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-cream min-h-screen text-cocoa-800 flex flex-col font-sans selection:bg-terracotta-200 selection:text-terracotta-900">
+
+  <!-- Header & Navigation -->
+  <header class="bg-cream-card border-b border-cream-dark sticky top-0 z-40 backdrop-blur-md bg-opacity-95 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <!-- Title & Branding -->
+      <a href="#" onclick="window.location.reload(); return false;" class="flex items-center gap-2 group">
+        <span class="text-2xl">🌴</span>
+        <div>
+          <h1 class="text-xl font-black text-cocoa-900 tracking-tight flex items-center gap-1.5">
+            ウマイもん<span class="text-terracotta-500 font-extrabold">LOG</span>
+          </h1>
+          <p class="text-[10px] text-cocoa-500 font-semibold tracking-wider uppercase">Okinawa Dining Log</p>
+        </div>
+      </a>
+
+      <!-- Tab Navigation -->
+      <nav class="flex bg-cream-dark p-1 rounded-full w-full sm:w-auto">
+        <button id="tab-input" onclick="switchTab('input')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-full font-bold text-sm transition-all duration-300 transform scale-100 hover:scale-[1.02]">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          入力する
+        </button>
+        <button id="tab-browse" onclick="switchTab('browse')" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-full font-bold text-sm transition-all duration-300 transform scale-100 hover:scale-[1.02]">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+          </svg>
+          振り返り
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8">
+
+    <!-- SCREEN 1: INPUT FORM -->
+    <section id="screen-input" class="transition-all duration-300">
+      <div class="bg-cream-card rounded-3xl border border-cream-dark p-6 sm:p-8 shadow-md max-w-2xl mx-auto">
+        <h2 class="text-xl font-bold text-cocoa-900 mb-6 flex items-center gap-2 border-b border-cream-dark pb-3">
+          <span class="text-terracotta-500">✍️</span> グルメ体験を記録する
+        </h2>
+
+        <!-- Edit Mode Indicator -->
+        <div id="edit-indicator" class="hidden bg-terracotta-50 border border-terracotta-200 rounded-xl p-3.5 mb-6 flex items-center justify-between animate-modal-fade">
+          <div class="text-xs text-terracotta-700 font-bold flex items-center gap-1.5">
+            <span class="text-sm">✏️</span> <span>「<span id="edit-shop-title" class="font-extrabold text-cocoa-900"></span>」の記録を編集しています</span>
+          </div>
+          <button type="button" onclick="cancelEdit()" class="text-[10.5px] bg-white text-cocoa-700 hover:text-terracotta-500 font-bold px-3 py-1.5 rounded-lg border border-cream-dark shadow-sm transition">
+            キャンセル
+          </button>
+        </div>
+
+        <form id="record-form" onsubmit="handleFormSubmit(event)" class="space-y-6">
+          <!-- Restaurant & Menu Names -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <label for="input-shop-name" class="block text-xs font-bold text-cocoa-700 uppercase tracking-wider mb-2">
+                店名 <span class="text-terracotta-500 font-black">*</span>
+              </label>
+              <input type="text" id="input-shop-name" required placeholder="例: カフェ てぃーだ"
+                class="w-full bg-cream rounded-xl border border-cream-dark px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-400 focus:border-transparent transition duration-200">
+            </div>
+            <div>
+              <label for="input-menu-name" class="block text-xs font-bold text-cocoa-700 uppercase tracking-wider mb-2">
+                メニュー名
+              </label>
+              <input type="text" id="input-menu-name" placeholder="例: 沖縄そばセット"
+                class="w-full bg-cream rounded-xl border border-cream-dark px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-400 focus:border-transparent transition duration-200">
+            </div>
+          </div>
+
+          <!-- Grid columns for Area and Genre -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <!-- Location / Area -->
+            <div>
+              <label for="input-area" class="block text-xs font-bold text-cocoa-700 uppercase tracking-wider mb-2 flex items-center justify-between">
+                <span>エリア <span class="text-terracotta-500 font-black">*</span></span>
+                <button type="button" onclick="addNewArea()" class="text-[10.5px] text-terracotta-500 hover:text-terracotta-600 font-bold focus:outline-none hover:underline">+ 新規追加</button>
+              </label>
+              <div class="relative">
+                <select id="input-area" required
+                  class="w-full bg-cream rounded-xl border border-cream-dark px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-400 focus:border-transparent transition duration-200 appearance-none">
+                  <option value="" disabled selected hidden>選択してください</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-cocoa-500">
+                  <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Genre -->
+            <div>
+              <label for="input-genre" class="block text-xs font-bold text-cocoa-700 uppercase tracking-wider mb-2 flex items-center justify-between">
+                <span>ジャンル <span class="text-terracotta-500 font-black">*</span></span>
+                <button type="button" onclick="addNewGenre()" class="text-[10.5px] text-terracotta-500 hover:text-terracotta-600 font-bold focus:outline-none hover:underline">+ 新規追加</button>
+              </label>
+              <div class="relative">
+                <select id="input-genre" required
+                  class="w-full bg-cream rounded-xl border border-cream-dark px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-400 focus:border-transparent transition duration-200 appearance-none">
+                  <option value="" disabled selected hidden>選択してください</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-cocoa-500">
+                  <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid columns for Date and Price -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <!-- Date -->
+            <div>
+              <label for="input-date" class="block text-xs font-bold text-cocoa-700 uppercase tracking-wider mb-2">
+                訪問日 <span class="text-terracotta-500 font-black">*</span>
+              </label>
+              <input type="date" id="input-date" required
+                class="w-full bg-cream rounded-xl border border-cream-dark px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-400 focus:border-transparent transition duration-200">
+            </div>
+
+            <!-- Price -->
+            <div>
+              <label for="input-price" class="block text-xs font-bold text-cocoa-700 uppercase tracking-wider mb-2">
+                価格帯 (円)
+              </label>
+              <div class="relative">
+                <input type="text" id="input-price" inputmode="numeric" pattern="[0-9]*" placeholder="価格を入力"
+                  class="w-full bg-cream rounded-xl border border-cream-dark pl-9 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta-400 focus:border-transparent transition duration-200">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-cocoa-400 font-bold text-sm">
+                  ¥
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo Upload Area -->
+          <div>
+            <label class="block text-xs font-bold text-cocoa-700 uppercase tracking-wider mb-2">
+              写真を追加
+            </label>
+            <div id="dropzone" class="border-2 border-dashed border-cocoa-300 hover:border-terracotta-400 rounded-2xl p-6 transition duration-200 bg-cream cursor-pointer text-center group">
+              <input type="file" id="input-photos" multiple accept="image/*" class="hidden">
+              
+              <div class="space-y-2 pointer-events-none">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-terracotta-100 text-terracotta-500 group-hover:scale-110 transition duration-300">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z" />
+                  </svg>
+                </div>
+                <div class="text-sm font-medium text-cocoa-700">クリックまたはドラッグ＆ドロップしてアップロード</div>
+                <div class="text-xs text-cocoa-500">複数枚選択可能 (自動圧縮 & リサイズ保存)</div>
+              </div>
+            </div>
+
+            <!-- Upload Previews -->
+            <div id="preview-container" class="grid grid-cols-3 sm:grid-cols-4 gap-3 mt-4"></div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2">
+            <button type="submit" class="w-full bg-terracotta-500 hover:bg-terracotta-600 active:scale-[0.98] text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span id="submit-btn-text">記録する</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: BROWSE & SEARCH -->
+    <section id="screen-browse" class="hidden transition-all duration-300 space-y-6">
+      
+      <!-- Filters Panel -->
+      <div class="bg-cream-card rounded-3xl border border-cream-dark p-6 shadow-sm space-y-5">
+        <h3 class="text-sm font-extrabold text-cocoa-900 tracking-wider uppercase mb-1">
+          🔍 条件で絞り込む
+        </h3>
+        
+        <!-- Area Filter Tags -->
+        <div class="space-y-2">
+          <span class="block text-[11px] font-bold text-cocoa-500 uppercase tracking-widest">エリア</span>
+          <div id="filter-area-container" class="flex flex-wrap gap-2">
+            <!-- Dynamic tags injection -->
+          </div>
+        </div>
+
+        <!-- Genre Filter Tags -->
+        <div class="space-y-2">
+          <span class="block text-[11px] font-bold text-cocoa-500 uppercase tracking-widest">ジャンル</span>
+          <div id="filter-genre-container" class="flex flex-wrap gap-2">
+            <!-- Dynamic tags injection -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Header -->
+      <div class="flex items-center justify-between px-2">
+        <div class="text-sm text-cocoa-600">
+          該当件数: <span id="results-count" class="font-black text-terracotta-500">0</span> 件
+        </div>
+        <div id="sorting-dropdown" class="flex items-center gap-2">
+          <span class="text-xs text-cocoa-500">並び順:</span>
+          <select id="sort-select" onchange="renderRecords()" class="text-xs bg-cream-card border border-cream-dark rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-terracotta-400">
+            <option value="newest">新しい順</option>
+            <option value="oldest">古い順</option>
+            <option value="price-desc">価格が高い順</option>
+            <option value="price-asc">価格が低い順</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Grid list of cards -->
+      <div id="records-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <!-- Dynamic Cards Injection -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-16 bg-cream-card rounded-3xl border border-cream-dark">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-cream-dark text-cocoa-400 mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z" />
+          </svg>
+        </div>
+        <p class="text-cocoa-700 font-bold mb-1">条件に合う記録が見つかりませんでした</p>
+        <p class="text-xs text-cocoa-500">条件を変えてみるか、新しいお店を記録してみましょう！</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none transform translate-y-4 opacity-0 transition-all duration-300">
+    <div class="bg-cocoa-900 text-cream px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-cocoa-800">
+      <span class="text-terracotta-400" id="toast-icon">✨</span>
+      <p class="text-sm font-semibold" id="toast-message">記録を保存しました</p>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-cocoa-950/70 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+    <div class="bg-cream-card max-w-sm w-full rounded-3xl p-6 border border-cream-dark shadow-2xl transform scale-95 transition-transform duration-300" id="delete-modal-content">
+      <div class="text-center">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-terracotta-100 text-terracotta-600 mb-4">
+          <svg class="h-6.w-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-extrabold text-cocoa-900 mb-2">記録を削除しますか？</h3>
+        <p class="text-xs text-cocoa-500 mb-6">この操作は取り消せません。本当に削除してもよろしいですか？</p>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="closeDeleteModal()" class="flex-1 bg-cream-dark hover:bg-cream-dark/80 text-cocoa-800 py-3 px-4 rounded-xl font-bold text-xs transition duration-200">
+          キャンセル
+        </button>
+        <button id="confirm-delete-btn" class="flex-1 bg-terracotta-500 hover:bg-terracotta-600 text-white py-3 px-4 rounded-xl font-bold text-xs shadow-md transition duration-200">
+          削除する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Code Section -->
+  <script>
+    // State management
+    let activeTab = 'input';
+    let records = [];
+    let selectedPhotos = []; // holds compressed base64 strings
+    let activeFilters = {
+      area: 'すべて',
+      genre: 'すべて'
+    };
+    let deleteTargetId = null;
+    let editingRecordId = null;
+
+    // Metadata State management
+    const DEFAULT_AREAS = ["すべて", "那覇市", "浦添市", "宜野湾市", "沖縄市", "名護市", "その他"];
+    const DEFAULT_GENRES = ["すべて", "ラーメン", "カフェ", "沖縄そば", "居酒屋", "和食・定食", "その他"];
+
+    let AREAS = [];
+    let GENRES = [];
+
+    // Initialize Page
+    document.addEventListener("DOMContentLoaded", () => {
+      // Set default date to today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('input-date').value = today;
+
+      // Load records and metadata from LocalStorage
+      loadRecordsFromStorage();
+      loadMetadataFromStorage();
+
+      // Setup dynamic dropdowns
+      updateDropdownOptions();
+
+      // Render tags and screen view
+      switchTab('input');
+      buildFilterTags();
+
+       // File input change handler
+      const fileInput = document.getElementById('input-photos');
+      fileInput.addEventListener('change', handlePhotoSelection);
+
+      // Force half-width numeric characters on price input
+      const priceInput = document.getElementById('input-price');
+      priceInput.addEventListener('input', (e) => {
+        let value = e.target.value;
+        // Convert full-width numbers to half-width numbers
+        value = value.replace(/[０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+        // Strip out non-numeric characters
+        value = value.replace(/[^0-9]/g, '');
+        e.target.value = value;
+      });
+
+      // Setup Click and Drag and Drop on dropzone
+      const dropzone = document.getElementById('dropzone');
+      
+      // Click to open file dialog
+      dropzone.addEventListener('click', () => {
+        fileInput.click();
+      });
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('border-terracotta-400', 'bg-terracotta-100/50');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('border-terracotta-400', 'bg-terracotta-100/50');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('border-terracotta-400', 'bg-terracotta-100/50');
+        if (e.dataTransfer.files.length > 0) {
+          compressAndStorePhotos(e.dataTransfer.files);
+        }
+      });
+    });
+
+    // Tab Navigation Switch
+    function switchTab(tab) {
+      activeTab = tab;
+      
+      const tabInput = document.getElementById('tab-input');
+      const tabBrowse = document.getElementById('tab-browse');
+      const screenInput = document.getElementById('screen-input');
+      const screenBrowse = document.getElementById('screen-browse');
+
+      if (tab === 'input') {
+        // Tab Styles
+        tabInput.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-full font-bold text-sm bg-terracotta-500 text-white shadow-md transition-all duration-300";
+        tabBrowse.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-full font-bold text-sm text-cocoa-700 hover:text-cocoa-900 transition-all duration-300";
+        
+        // Visibility
+        screenInput.classList.remove('hidden');
+        screenBrowse.classList.add('hidden');
+      } else {
+        // Tab Styles
+        tabBrowse.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-full font-bold text-sm bg-terracotta-500 text-white shadow-md transition-all duration-300";
+        tabInput.className = "flex-1 sm:flex-initial flex items-center justify-center gap-2 px-6 py-2 rounded-full font-bold text-sm text-cocoa-700 hover:text-cocoa-900 transition-all duration-300";
+        
+        // Visibility
+        screenInput.classList.add('hidden');
+        screenBrowse.classList.remove('hidden');
+
+        // Render browse view
+        renderRecords();
+      }
+    }
+
+    function loadMetadataFromStorage() {
+      try {
+        const storedAreas = localStorage.getItem('ryukyu_deli_areas');
+        AREAS = storedAreas ? JSON.parse(storedAreas) : [...DEFAULT_AREAS];
+
+        const storedGenres = localStorage.getItem('ryukyu_deli_genres');
+        GENRES = storedGenres ? JSON.parse(storedGenres) : [...DEFAULT_GENRES];
+      } catch (e) {
+        console.error("Failed to load metadata", e);
+        AREAS = [...DEFAULT_AREAS];
+        GENRES = [...DEFAULT_GENRES];
+      }
+    }
+
+    function saveMetadataToStorage() {
+      localStorage.setItem('ryukyu_deli_areas', JSON.stringify(AREAS));
+      localStorage.setItem('ryukyu_deli_genres', JSON.stringify(GENRES));
+    }
+
+    function updateDropdownOptions() {
+      const areaSelect = document.getElementById('input-area');
+      const genreSelect = document.getElementById('input-genre');
+
+      const currentArea = areaSelect.value;
+      const currentGenre = genreSelect.value;
+
+      areaSelect.innerHTML = '<option value="" disabled selected hidden>選択してください</option>' + 
+        AREAS.filter(a => a !== 'すべて' && a !== 'その他').map(a => `<option value="${escapeHTML(a)}">${escapeHTML(a)}</option>`).join('') +
+        '<option value="その他">その他</option>';
+
+      genreSelect.innerHTML = '<option value="" disabled selected hidden>選択してください</option>' + 
+        GENRES.filter(g => g !== 'すべて' && g !== 'その他').map(g => `<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join('') +
+        '<option value="その他">その他</option>';
+
+      if (AREAS.includes(currentArea)) areaSelect.value = currentArea;
+      if (GENRES.includes(currentGenre)) genreSelect.value = currentGenre;
+    }
+
+    function addNewArea() {
+      const newArea = prompt("追加するエリア名を入力してください（例：宜野座村）:");
+      if (!newArea) return;
+      const trimmed = newArea.trim();
+      if (trimmed === "") return;
+
+      if (AREAS.includes(trimmed)) {
+        showToast("そのエリアは既に登録されています", "⚠️");
+        document.getElementById('input-area').value = trimmed;
+        return;
+      }
+
+      const otherIndex = AREAS.indexOf('その他');
+      if (otherIndex !== -1) {
+        AREAS.splice(otherIndex, 0, trimmed);
+      } else {
+        AREAS.push(trimmed);
+      }
+
+      saveMetadataToStorage();
+      updateDropdownOptions();
+      buildFilterTags();
+      document.getElementById('input-area').value = trimmed;
+      showToast(`エリア「${trimmed}」を追加しました！`, "📍");
+    }
+
+    function addNewGenre() {
+      const newGenre = prompt("追加するジャンル名を入力してください（例：ステーキ）:");
+      if (!newGenre) return;
+      const trimmed = newGenre.trim();
+      if (trimmed === "") return;
+
+      if (GENRES.includes(trimmed)) {
+        showToast("そのジャンルは既に登録されています", "⚠️");
+        document.getElementById('input-genre').value = trimmed;
+        return;
+      }
+
+      const otherIndex = GENRES.indexOf('その他');
+      if (otherIndex !== -1) {
+        GENRES.splice(otherIndex, 0, trimmed);
+      } else {
+        GENRES.push(trimmed);
+      }
+
+      saveMetadataToStorage();
+      updateDropdownOptions();
+      buildFilterTags();
+      document.getElementById('input-genre').value = trimmed;
+      showToast(`ジャンル「${trimmed}」を追加しました！`, "🍽️");
+    }
+
+    // Load and Save LocalStorage data
+    function loadRecordsFromStorage() {
+      try {
+        const stored = localStorage.getItem('ryukyu_deli_records');
+        records = stored ? JSON.parse(stored) : [];
+      } catch (e) {
+        console.error("Failed to parse LocalStorage records", e);
+        records = [];
+      }
+    }
+
+    function saveRecordsToStorage() {
+      localStorage.setItem('ryukyu_deli_records', JSON.stringify(records));
+    }
+
+    // Photo Compression Algorithm
+    function handlePhotoSelection(event) {
+      if (event.target.files.length > 0) {
+        compressAndStorePhotos(event.target.files);
+      }
+    }
+
+    function compressAndStorePhotos(files) {
+      const maxW = 800;
+      const maxH = 800;
+      const quality = 0.6;
+
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+
+            // Maintain Aspect Ratio and limit to max dimension
+            if (width > height) {
+              if (width > maxW) {
+                height = Math.round((height * maxW) / width);
+                width = maxW;
+              }
+            } else {
+              if (height > maxH) {
+                width = Math.round((width * maxH) / height);
+                height = maxH;
+              }
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Compress to JPEG and convert to base64
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            selectedPhotos.push(dataUrl);
+
+            // Update preview gallery
+            renderPhotoPreviews();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPhotoPreviews() {
+      const container = document.getElementById('preview-container');
+      container.innerHTML = '';
+
+      selectedPhotos.forEach((photoData, index) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = "relative aspect-square rounded-xl overflow-hidden shadow-inner group border border-cream-dark bg-white";
+
+        const img = document.createElement('img');
+        img.src = photoData;
+        img.className = "w-full h-full object-cover";
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = "button";
+        deleteBtn.onclick = () => {
+          selectedPhotos.splice(index, 1);
+          renderPhotoPreviews();
+        };
+        deleteBtn.className = "absolute top-1.5 right-1.5 bg-cocoa-900/80 text-white rounded-full p-1 hover:bg-terracotta-500 hover:scale-105 transition-all duration-200";
+        deleteBtn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5">
+            <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
+          </svg>
+        `;
+
+        wrapper.appendChild(img);
+        wrapper.appendChild(deleteBtn);
+        container.appendChild(wrapper);
+      });
+    }
+
+    // Submit form handler
+    function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const shopName = document.getElementById('input-shop-name').value.trim();
+      const menuName = document.getElementById('input-menu-name').value.trim();
+      const area = document.getElementById('input-area').value;
+      const genre = document.getElementById('input-genre').value;
+      const date = document.getElementById('input-date').value;
+      const priceVal = document.getElementById('input-price').value;
+      const price = priceVal !== '' ? parseInt(priceVal, 10) : null;
+
+      if (!shopName || !area || !genre || !date) {
+        showToast("エラー: 必須項目をすべて入力してください", "⚠️");
+        return;
+      }
+
+      const newRecord = {
+        id: editingRecordId || Date.now().toString(),
+        shopName,
+        menuName,
+        area,
+        genre,
+        date,
+        price,
+        photos: [...selectedPhotos]
+      };
+
+      if (editingRecordId) {
+        // Edit Mode: update in place
+        const idx = records.findIndex(item => item.id === editingRecordId);
+        if (idx !== -1) {
+          records[idx] = newRecord;
+        }
+        editingRecordId = null;
+        document.getElementById('edit-indicator').classList.add('hidden');
+        document.getElementById('submit-btn-text').textContent = '記録する';
+        showToast("記録を更新しました！", "✨");
+      } else {
+        // Create Mode: add to front
+        records.unshift(newRecord);
+        showToast("記録を保存しました！", "✨");
+      }
+
+      saveRecordsToStorage();
+
+      // Clear input states
+      document.getElementById('record-form').reset();
+      selectedPhotos = [];
+      renderPhotoPreviews();
+
+      // Reset default date to today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('input-date').value = today;
+
+      // Switch to browse automatically to see updated item
+      setTimeout(() => {
+        switchTab('browse');
+      }, 500);
+    }
+
+    // Toast Utility
+    function showToast(message, icon = "✨") {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      const toastIcon = document.getElementById('toast-icon');
+
+      toastMessage.textContent = message;
+      toastIcon.textContent = icon;
+
+      toast.className = "fixed bottom-6 right-6 z-50 pointer-events-none transform translate-y-0 opacity-100 animate-toast-in";
+
+      setTimeout(() => {
+        toast.className = "fixed bottom-6 right-6 z-50 pointer-events-none transform translate-y-4 opacity-0 transition-all duration-300";
+      }, 3000);
+    }
+
+    // Build filter tags (Okinawa Municipalities & Cuisines)
+    function buildFilterTags() {
+      const areaContainer = document.getElementById('filter-area-container');
+      const genreContainer = document.getElementById('filter-genre-container');
+
+      // Areas tags
+      areaContainer.innerHTML = AREAS.map(area => {
+        const isSelected = activeFilters.area === area;
+        return `
+          <button onclick="setFilter('area', '${area}')" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 ${
+            isSelected 
+              ? 'bg-terracotta-500 text-white shadow-sm' 
+              : 'bg-cream-dark text-cocoa-700 hover:bg-terracotta-100 hover:text-terracotta-700'
+          }">
+            ${area}
+          </button>
+        `;
+      }).join('');
+
+      // Genres tags
+      genreContainer.innerHTML = GENRES.map(genre => {
+        const isSelected = activeFilters.genre === genre;
+        return `
+          <button onclick="setFilter('genre', '${genre}')" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 ${
+            isSelected 
+              ? 'bg-terracotta-500 text-white shadow-sm' 
+              : 'bg-cream-dark text-cocoa-700 hover:bg-terracotta-100 hover:text-terracotta-700'
+          }">
+            ${genre}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setFilter(type, value) {
+      activeFilters[type] = value;
+      buildFilterTags();
+      renderRecords();
+    }
+
+    // Carousel Image State manager per Card
+    const carouselIndexMap = {};
+
+    function updateCarouselState(recordId, direction, maxPhotos) {
+      if (!carouselIndexMap[recordId]) {
+        carouselIndexMap[recordId] = 0;
+      }
+      
+      let currentIndex = carouselIndexMap[recordId];
+      if (direction === 'next') {
+        currentIndex = (currentIndex + 1) % maxPhotos;
+      } else {
+        currentIndex = (currentIndex - 1 + maxPhotos) % maxPhotos;
+      }
+      
+      carouselIndexMap[recordId] = currentIndex;
+      
+      // Update visual DOM
+      const track = document.getElementById(`carousel-track-${recordId}`);
+      const dots = document.querySelectorAll(`.dot-${recordId}`);
+      
+      if (track) {
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+      }
+      
+      dots.forEach((dot, idx) => {
+        if (idx === currentIndex) {
+          dot.classList.add('bg-white', 'scale-125');
+          dot.classList.remove('bg-white/50');
+        } else {
+          dot.classList.remove('bg-white', 'scale-125');
+          dot.classList.add('bg-white/50');
+        }
+      });
+    }
+
+    // Render Cards in Grid
+    function renderRecords() {
+      const grid = document.getElementById('records-grid');
+      const emptyState = document.getElementById('empty-state');
+      
+      // 1. Filter records
+      let filtered = records.filter(item => {
+        const areaMatch = activeFilters.area === 'すべて' || item.area === activeFilters.area;
+        const genreMatch = activeFilters.genre === 'すべて' || item.genre === activeFilters.genre;
+        return areaMatch && genreMatch;
+      });
+
+      // 2. Sort records
+      const sortVal = document.getElementById('sort-select').value;
+      if (sortVal === 'newest') {
+        filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+      } else if (sortVal === 'oldest') {
+        filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+      } else if (sortVal === 'price-desc') {
+        filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
+      } else if (sortVal === 'price-asc') {
+        filtered.sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
+      }
+
+      // Update Results Counter
+      document.getElementById('results-count').textContent = filtered.length;
+
+      // Handle Empty State
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      // Build cards
+      grid.innerHTML = filtered.map(item => {
+        // Price badge display
+        const priceDisplay = item.price !== null ? `¥${item.price.toLocaleString()}` : '未登録';
+
+        // Image slider display
+        let imageAreaHTML = '';
+        if (item.photos && item.photos.length > 0) {
+          const hasMultiple = item.photos.length > 1;
+          const dotsHTML = hasMultiple 
+            ? `<div class="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
+                 ${item.photos.map((_, idx) => `
+                   <span class="w-1.5 h-1.5 rounded-full bg-white/50 transition-all duration-300 dot-${item.id} ${idx === 0 ? 'bg-white scale-125' : ''}"></span>
+                 `).join('')}
+               </div>`
+            : '';
+
+          const navButtonsHTML = hasMultiple
+            ? `<button onclick="updateCarouselState('${item.id}', 'prev', ${item.photos.length})" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-cocoa-900/60 hover:bg-terracotta-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 z-10">
+                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-4 h-4">
+                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                 </svg>
+               </button>
+               <button onclick="updateCarouselState('${item.id}', 'next', ${item.photos.length})" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-cocoa-900/60 hover:bg-terracotta-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 z-10">
+                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-4 h-4">
+                   <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                 </svg>
+               </button>`
+            : '';
+
+          imageAreaHTML = `
+            <div class="relative aspect-video overflow-hidden rounded-t-2xl group bg-cream-dark">
+              <div id="carousel-track-${item.id}" class="flex w-full h-full transition-transform duration-300 ease-out" style="transform: translateX(0%);">
+                ${item.photos.map(p => `
+                  <img src="${p}" class="w-full h-full object-cover shrink-0 select-none" alt="${item.menuName || item.shopName || item.name || 'food'}">
+                `).join('')}
+              </div>
+              ${dotsHTML}
+              ${navButtonsHTML}
+            </div>
+          `;
+        } else {
+          // Fallback image with nice typography/icon
+          imageAreaHTML = `
+            <div class="relative aspect-video overflow-hidden rounded-t-2xl bg-gradient-to-tr from-cream-dark to-terracotta-50 flex flex-col items-center justify-center text-cocoa-300">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="w-10 h-10 mb-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+              </svg>
+              <span class="text-[10px] font-bold tracking-wider">NO PHOTO</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-cream-card rounded-2xl border border-cream-dark shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col relative overflow-hidden group/card">
+            
+            <!-- Action Buttons (Top-Right absolute badge) -->
+            <div class="absolute top-2.5 right-2.5 z-20 flex gap-1.5 opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 transition duration-200">
+              <!-- Edit Button -->
+              <button onclick="editRecord('${item.id}')" class="bg-white/95 hover:bg-terracotta-500 hover:text-white shadow-sm border border-cream-dark text-cocoa-600 rounded-full p-2 focus:outline-none transition duration-200" title="編集">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.83 20.824a4.5 4.5 0 0 1-1.89 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.89L16.863 4.487Zm0 0L19.5 7.125" />
+                </svg>
+              </button>
+              <!-- Delete Button -->
+              <button onclick="openDeleteModal('${item.id}')" class="bg-white/95 hover:bg-terracotta-500 hover:text-white shadow-sm border border-cream-dark text-cocoa-600 rounded-full p-2 focus:outline-none transition duration-200" title="削除">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Card Image -->
+            ${imageAreaHTML}
+
+            <!-- Card Content Body -->
+            <div class="p-4 flex-grow flex flex-col justify-between">
+              <div>
+                <!-- Meta tags (Date / Price badges) -->
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="inline-flex items-center text-[10px] font-bold text-cocoa-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5 mr-1 text-cocoa-400">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                    </svg>
+                    ${item.date.replace(/-/g, '/')}
+                  </span>
+                  
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-terracotta-100 text-terracotta-700 text-[10px] font-extrabold">
+                    ${priceDisplay}
+                  </span>
+                </div>
+
+                <!-- Restaurant & Menu Name -->
+                <div class="mb-3">
+                  ${item.menuName ? `
+                    <div class="text-[11px] text-cocoa-500 font-bold tracking-wide mb-0.5 flex items-center gap-1">
+                      <span class="text-terracotta-400">🏠</span> ${escapeHTML(item.shopName || item.name || '')}
+                    </div>
+                    <h4 class="font-extrabold text-cocoa-900 text-base leading-snug line-clamp-2">
+                      ${escapeHTML(item.menuName)}
+                    </h4>
+                  ` : `
+                    <h4 class="font-extrabold text-cocoa-900 text-base leading-snug line-clamp-2">
+                      ${escapeHTML(item.shopName || item.name || '')}
+                    </h4>
+                  `}
+                </div>
+              </div>
+
+              <!-- Badges footer -->
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-cream-dark">
+                <span class="text-[10px] font-bold bg-cream px-2 py-1 rounded-md text-cocoa-600 border border-cream-dark">
+                  📍 ${item.area}
+                </span>
+                <span class="text-[10px] font-bold bg-cream px-2 py-1 rounded-md text-cocoa-600 border border-cream-dark">
+                  🍽️ ${item.genre}
+                </span>
+              </div>
+
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modal Controller
+    function openDeleteModal(recordId) {
+      deleteTargetId = recordId;
+      const modal = document.getElementById('delete-modal');
+      const content = document.getElementById('delete-modal-content');
+
+      modal.classList.remove('hidden');
+      // trigger reflow to apply opacity transitions
+      void modal.offsetWidth;
+
+      modal.classList.add('opacity-100');
+      modal.classList.remove('opacity-0');
+      content.classList.add('scale-100', 'animate-modal-slide');
+      content.classList.remove('scale-95');
+
+      // Bind confirm action
+      document.getElementById('confirm-delete-btn').onclick = confirmDelete;
+    }
+
+    function closeDeleteModal() {
+      const modal = document.getElementById('delete-modal');
+      const content = document.getElementById('delete-modal-content');
+
+      modal.classList.add('opacity-0');
+      modal.classList.remove('opacity-100');
+      content.classList.add('scale-95');
+      content.classList.remove('scale-100', 'animate-modal-slide');
+
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        deleteTargetId = null;
+      }, 300);
+    }
+
+    function confirmDelete() {
+      if (deleteTargetId !== null) {
+        // If we are currently editing the record we want to delete, cancel edit
+        if (editingRecordId === deleteTargetId) {
+          cancelEdit();
+        }
+        records = records.filter(item => item.id !== deleteTargetId);
+        saveRecordsToStorage();
+        closeDeleteModal();
+        renderRecords();
+        showToast("記録を削除しました", "🗑️");
+      }
+    }
+
+    // Edit and Cancel Edit Controllers
+    function editRecord(recordId) {
+      const record = records.find(item => item.id === recordId);
+      if (!record) return;
+
+      editingRecordId = recordId;
+
+      // Populate form
+      document.getElementById('input-shop-name').value = record.shopName || record.name || '';
+      document.getElementById('input-menu-name').value = record.menuName || '';
+      document.getElementById('input-area').value = record.area;
+      document.getElementById('input-genre').value = record.genre;
+      document.getElementById('input-date').value = record.date;
+      document.getElementById('input-price').value = record.price !== null ? record.price : '';
+
+      // Populate photos preview
+      selectedPhotos = [...(record.photos || [])];
+      renderPhotoPreviews();
+
+      // Show edit banner
+      document.getElementById('edit-indicator').classList.remove('hidden');
+      document.getElementById('edit-shop-title').textContent = record.shopName || record.name || '';
+
+      // Update button text
+      document.getElementById('submit-btn-text').textContent = '更新する';
+
+      // Switch screen back to form
+      switchTab('input');
+    }
+
+    function cancelEdit() {
+      editingRecordId = null;
+
+      // Reset form
+      document.getElementById('record-form').reset();
+      selectedPhotos = [];
+      renderPhotoPreviews();
+
+      // Reset default date to today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('input-date').value = today;
+
+      // Hide indicator & reset button text
+      document.getElementById('edit-indicator').classList.add('hidden');
+      document.getElementById('submit-btn-text').textContent = '記録する';
+
+      // Go back to browse
+      switchTab('browse');
+    }
+
+    // Helper: Escape HTML strings for safety
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
